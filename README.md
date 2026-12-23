@@ -126,6 +126,8 @@ python src/scripts/sample_dit.py \
 
 Samples are saved as 4D NIfTI volumes with shape `(H, W, D, T)`.
 
+Add `--subpixel-decoder` to use the trained output weights in a convolution followed by a shuffle over height, width and time within each slice. This adapts [@Absurdaaa’s proposal for VolDiT](https://github.com/Cardio-AI/voldit/issues/4). Speed depends on the device and shape, and floating-point rounding can differ. Use a fresh output directory for comparisons. Run `python -B -m src.scripts.check_subpixel_output` to check the decoder on CPU.
+
 ## Model Variants
 
 | Config | Depth | Hidden | Heads |

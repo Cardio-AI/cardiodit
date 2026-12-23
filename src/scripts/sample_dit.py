@@ -203,6 +203,8 @@ def parse_args():
     parser.add_argument("--foreground_threshold", type=float, default=-0.95)
     parser.add_argument("--foreground_min_fraction", type=float, default=0.005)
     parser.add_argument("--device", type=str, default="cuda")
+    parser.add_argument("--subpixel-decoder", action="store_true",
+                        help="Use the optional subpixel implementation of the final decoder layer")
     return parser.parse_args()
 
 
@@ -821,6 +823,8 @@ def main():
         "software": software_versions(),
         "frozen_manifest": file_identity(args.frozen_manifest) if args.frozen_manifest else None,
     }
+    if args.subpixel_decoder:
+        provenance["decoder_implementation"] = "subpixel-v1"
     request = {
         "seed": int(args.seed),
         "per_sample_seeds": sample_seeds,
@@ -872,6 +876,9 @@ def main():
 
     print("Loading VQ-GAN...")
     stage1 = load_stage1(args.stage1_cfg, args.stage1_ckpt, device)
+    if args.subpixel_decoder:
+        from src.models.subpixel_output import enable_subpixel_output
+        enable_subpixel_output(stage1)
     alpha_t = load_alpha_t(args, T, device)
 
     print(
